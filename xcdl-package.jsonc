@@ -1,0 +1,153 @@
+{
+  "$schema": "https://xpack.github.io/xcdl/schemas/xcdl-2.0.0.json",
+  "minimumXcdlRequired": "2.0.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Liviu Ionescu. All rights reserved.",
+  "cdlComponents": [
+    {
+      "id": "micro-os-plus.iii-riscv-common",
+      "display": "RISC-V port, common",
+      "description": "What the port and the kernel-free runtime share.",
+      "publicIncludeFolders": [
+        "include"
+      ],
+      "publicCompilerOptions": {
+        "linker": [
+          "LINKER:--no-warn-rwx-segments"
+        ]
+      }
+    },
+    {
+      "id": "micro-os-plus.iii-riscv",
+      "display": "RISC-V port",
+      "description": "The RISC-V port of the SMP kernel.",
+      "sourceFiles": [
+        "src/startup.S",
+        "src/trap.S",
+        "src/trap.cpp",
+        "src/startup.cpp",
+        "src/trace.cpp",
+        "src/syscalls.c",
+        "src/syscalls-time.cpp",
+        "src/mmu.cpp",
+        "src/soft-irq.cpp",
+        "src/semihosting-exit.cpp",
+        "src/rtos/os-core.cpp"
+      ],
+      "dependencies": [
+        "micro-os-plus.iii-riscv-common",
+        "micro-os-plus.iii-core",
+        "micro-os-plus.test-support"
+      ],
+      "alias": "micro-os-plus::riscv"
+    },
+    {
+      "id": "micro-os-plus.iii-riscv-bare",
+      "display": "RISC-V kernel-free runtime",
+      "description": "The port's start-up, trap entry and kernel-free runtime, for the tests without the kernel. The include folder is the kernel test project's smp-support/include (hw_result.hpp), the folder of micro-os-plus::test-support, without its source.",
+      "publicIncludeFolders": [
+        "${CMAKE_SOURCE_DIR}/smp-support/include"
+      ],
+      "sourceFiles": [
+        "src/startup.S",
+        "src/trap.S",
+        "src/bare/runtime.cpp"
+      ],
+      "dependencies": [
+        "micro-os-plus.iii-riscv-common"
+      ],
+      "alias": "micro-os-plus::riscv-bare"
+    },
+    {
+      "id": "micro-os-plus.iii-riscv-qemu-virt-board",
+      "display": "RISC-V qemu-virt board",
+      "description": "The QEMU virt board (µOS++ QEMU virt (RV64GC)).",
+      "publicIncludeFolders": [
+        "qemu/virt/include"
+      ],
+      "sourceFiles": [
+        "qemu/virt/src/board.cpp",
+        "qemu/virt/src/led.cpp",
+        "qemu/virt/src/uart.cpp"
+      ],
+      "publicDefines": [
+        "SEMIHOST_TRAP_CHOSEN",
+        "PORT_GREETING=\\\"µOS++ QEMU virt (RV64GC)\\\""
+      ],
+      "publicCompilerOptions": {
+        "target": [
+          "-march=rv64imafdc_zicsr_zifencei",
+          "-mabi=lp64d",
+          "-mcmodel=medany"
+        ],
+        "linker": [
+          "-march=rv64imafdc_zicsr_zifencei",
+          "-mabi=lp64d",
+          "-mcmodel=medany"
+        ]
+      },
+      "alias": "micro-os-plus::riscv-qemu-virt-board"
+    },
+    {
+      "id": "micro-os-plus.iii-riscv-qemu-virt",
+      "display": "RISC-V qemu-virt",
+      "description": "The RISC-V port on the QEMU virt board (µOS++ QEMU virt (RV64GC)).",
+      "publicCompilerOptions": {
+        "linker": [
+          "-T${CMAKE_CURRENT_SOURCE_DIR}/qemu/virt/linker.ld"
+        ]
+      },
+      "dependencies": [
+        "micro-os-plus.riscv",
+        "micro-os-plus.iii-riscv-qemu-virt-board"
+      ],
+      "alias": "micro-os-plus::riscv-qemu-virt"
+    },
+    {
+      "id": "micro-os-plus.iii-riscv-qemu-virt32-board",
+      "display": "RISC-V qemu-virt32 board",
+      "description": "The QEMU virt board (µOS++ QEMU virt (RV32IMAC, Hazard3 code)).",
+      "publicIncludeFolders": [
+        "qemu/virt/include"
+      ],
+      "sourceFiles": [
+        "qemu/virt/src/board.cpp",
+        "qemu/virt/src/led.cpp",
+        "qemu/virt/src/uart.cpp"
+      ],
+      "publicDefines": [
+        "SEMIHOST_TRAP_CHOSEN",
+        "PORT_GREETING=\\\"µOS++ QEMU virt (RV32IMAC, Hazard3 code)\\\""
+      ],
+      "publicCompilerOptions": {
+        "target": [
+          "-march=rv32ima_zicsr_zifencei_zba_zbb_zbs_zbkb_zca_zcb_zcmp",
+          "-mabi=ilp32",
+          "-mcmodel=medany"
+        ],
+        "linker": [
+          "-march=rv32ima_zicsr_zifencei_zba_zbb_zbs_zbkb_zca_zcb_zcmp",
+          "-mabi=ilp32",
+          "-mcmodel=medany",
+          "-march=rv32imc_zicsr_zifencei"
+        ]
+      },
+      "alias": "micro-os-plus::riscv-qemu-virt32-board"
+    },
+    {
+      "id": "micro-os-plus.iii-riscv-qemu-virt32",
+      "display": "RISC-V qemu-virt32",
+      "description": "The RISC-V port on the QEMU virt board (µOS++ QEMU virt (RV32IMAC, Hazard3 code)).",
+      "publicCompilerOptions": {
+        "linker": [
+          "-T${CMAKE_CURRENT_SOURCE_DIR}/qemu/virt/linker.ld"
+        ]
+      },
+      "dependencies": [
+        "micro-os-plus.riscv",
+        "micro-os-plus.iii-riscv-qemu-virt32-board"
+      ],
+      "alias": "micro-os-plus::riscv-qemu-virt32"
+    }
+  ]
+}
