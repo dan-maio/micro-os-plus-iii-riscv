@@ -21,9 +21,18 @@ _start:
 	csrci	mstatus, 8
 	csrw	mie, zero
 
+#if defined(RISCV_MTVEC_VECTORED)
+	/* Our trap vector, vectored mode: a hart whose mtvec implements only
+	 * that mode (the ESP32-C6: MODE reads 1, base aligned to 256 bytes)
+	 * gets a table (trap.S) whose every entry jumps to the same entry. */
+	la	t0, riscv_trap_vectors
+	ori	t0, t0, 1
+	csrw	mtvec, t0
+#else
 	/* Our trap vector (direct mode). */
 	la	t0, riscv_trap_entry
 	csrw	mtvec, t0
+#endif
 
 	.option push
 	.option norelax

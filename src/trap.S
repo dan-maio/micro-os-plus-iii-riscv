@@ -23,6 +23,26 @@
 
 #include <port_ctx.hpp>
 
+#if defined(RISCV_MTVEC_VECTORED)
+	/* The vector table for a hart whose mtvec has only the vectored mode
+	 * (RISCV_MTVEC_VECTORED, the board's choice; startup.S installs it): an
+	 * exception enters at the base, interrupt i at base + 4 * i. Every
+	 * entry jumps to the single entry below, which reads mcause as in
+	 * direct mode. 32 entries, 256-byte aligned (ESP32-C6 TRM, mtvec). */
+	.section .text.trap.vectors, "ax"
+	.balign 256
+	.globl	riscv_trap_vectors
+	.type	riscv_trap_vectors, @function
+	.option push
+	.option norvc
+riscv_trap_vectors:
+	.rept	32
+	j	riscv_trap_entry
+	.endr
+	.option pop
+	.size	riscv_trap_vectors, . - riscv_trap_vectors
+#endif
+
 	.section .text.trap, "ax"
 	.balign 64
 	.globl	riscv_trap_entry

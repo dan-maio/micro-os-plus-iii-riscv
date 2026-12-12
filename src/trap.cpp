@@ -49,6 +49,16 @@ extern "C"
   {
   }
 
+  // A local interrupt code other than MSI, MTI and MEI: a core whose
+  // interrupt controller delivers its lines as their own mcause codes (the
+  // ESP32-C6: CPU interrupt n arrives as code n). The board returns true if
+  // it handled it; false lets the port report it as a fault.
+  bool __attribute__ ((weak)) riscv_board_local_interrupt (unsigned code)
+  {
+    (void) code;
+    return false;
+  }
+
   // A board without a debugger ends a failed run its own way (the MangoPi
   // MQ-Pro writes the verdict to the RTC and resets).  Weak: no change for
   // boards that do not define it.
@@ -277,6 +287,11 @@ riscv_trap_dispatch (ctx_t* frame)
           return trap_exit (frame);
 
         default:
+          if (riscv_board_local_interrupt (
+                  static_cast<unsigned> (mcause & 0xFFF)))
+            {
+              return trap_exit (frame);
+            }
           fault (frame, mcause);
         }
     }
