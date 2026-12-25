@@ -85,7 +85,7 @@ using ctx_reg_t = std::uint32_t;
 struct ctx_t
 {
   // x[0] holds mepc (x0 is hard-wired zero and needs no slot); x[2], the
-  // stack pointer, is implicit -- it is the frame address plus the frame size.
+  // stack pointer, is saved only with RISCV_USER_MODE (trap.S), else implicit -- it is the frame address plus the frame size.
   ctx_reg_t x[32];
   ctx_reg_t mstatus;
 #if defined(__riscv_flen)
@@ -110,6 +110,7 @@ inline constexpr std::size_t ctx_size_bytes = sizeof (ctx_t);
 
 // Register numbers used when building a frame.
 inline constexpr unsigned CTX_RA = 1;
+inline constexpr unsigned CTX_SP = 2; // saved only with RISCV_USER_MODE
 inline constexpr unsigned CTX_GP = 3;
 inline constexpr unsigned CTX_TP = 4;
 inline constexpr unsigned CTX_A0 = 10;
