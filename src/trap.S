@@ -21,8 +21,10 @@
  * With RISCV_USER_MODE (the board's choice, not with a PFIC) a thread may run
  * in U-mode, on a stack this code does not trust: the frame of a trap from
  * there goes on the thread's M-mode stack, whose top is in mscratch while the
- * hart is in U-mode. In M-mode mscratch is 0. The frame then holds sp, in
- * its x2 slot, and the return takes it from there.
+ * hart is in U-mode. In M-mode mscratch is 0, unless the application keeps
+ * the frames of an M-mode thread off its stack too (riscv_port_switch_in_hook
+ * moves the frame; a stack guard, for one). The frame then holds sp, in its
+ * x2 slot, and the return takes it from there.
  *
  * Copyright (c) 2026 Dan. MIT license.
  */
@@ -205,11 +207,18 @@ riscv_trap_restore:
 	REG_L	t0, PORT_CTX_MSTATUS(sp)
 	csrw	mstatus, t0
 #if defined(RISCV_USER_MODE)
-	srli	t0, t0, 11
-	andi	t0, t0, 3
-	bnez	t0, 1f			/* mstatus.MPP: back to M-mode */
-	addi	t0, sp, PORT_CTX_SIZE
-	csrw	mscratch, t0
+	/* mscratch = the top of the frame's area when the frame is not on the
+	 * stack the thread was on: back to U-mode, or to an M-mode thread whose
+	 * frames are kept off its stack (a guard below it, the hook moved the
+	 * frame). A frame just below the saved sp leaves mscratch 0. */
+	srli	t1, t0, 11
+	andi	t1, t1, 3
+	addi	t2, sp, PORT_CTX_SIZE
+	beqz	t1, 2f			/* mstatus.MPP: back to U-mode */
+	REG_L	t1, PORT_CTX_X(2)(sp)
+	beq	t1, t2, 1f		/* on the stack it came from */
+2:
+	csrw	mscratch, t2
 1:
 #endif
 	REG_L	t0, PORT_CTX_MEPC(sp)
