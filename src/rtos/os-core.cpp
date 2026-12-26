@@ -119,10 +119,15 @@ extern "C"
   void riscv_smp_klock_acquire (void);
   void riscv_smp_klock_release (void);
 #if defined(RISCV_USER_MODE)
-  // In the switch trap, the kernel locked: the thread this hart runs next.
-  // The application sets the PMP entries of a thread that runs in U-mode.
-  void __attribute__ ((weak)) riscv_port_switch_in_hook (os::rtos::thread*)
+  // In the switch trap, the kernel locked: the thread this hart runs next,
+  // and its frame. The application sets the PMP entries of the thread; it
+  // may move the frame (its x2 slot holds the thread's sp) and returns where
+  // it is: a frame not just below that sp keeps the thread's traps off its
+  // stack (trap.S).
+  void* __attribute__ ((weak))
+  riscv_port_switch_in_hook (os::rtos::thread*, void* frame)
   {
+    return frame;
   }
 #endif
 #endif
@@ -764,7 +769,8 @@ namespace os
             }
 
 #if defined(RISCV_USER_MODE)
-          riscv_port_switch_in_hook (new_thread);
+          out_sp = static_cast<stack::element_t*> (
+              riscv_port_switch_in_hook (new_thread, out_sp));
 #endif
           riscv_smp_klock_release ();
           return out_sp;
