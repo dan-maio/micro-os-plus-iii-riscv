@@ -288,7 +288,7 @@ _local_sources += [
 # to append them as elements of the list.
 _local_dependencies += [
   micro_os_plus_iii_riscv_common_dependency,
-  micro_os_plus_iii_core_dependency,
+  micro_os_plus_iii_rtos_dependency,
   micro_os_plus_test_support_dependency,
 ]
 
@@ -296,8 +296,8 @@ _local_dependencies += [
 # to concatenate their elements rather than nest the lists.
 _local_compile_c_args += micro_os_plus_iii_riscv_common_dependency_compile_c_args
 _local_compile_cpp_args += micro_os_plus_iii_riscv_common_dependency_compile_cpp_args
-_local_compile_c_args += micro_os_plus_iii_core_dependency_compile_c_args
-_local_compile_cpp_args += micro_os_plus_iii_core_dependency_compile_cpp_args
+_local_compile_c_args += micro_os_plus_iii_rtos_dependency_compile_c_args
+_local_compile_cpp_args += micro_os_plus_iii_rtos_dependency_compile_cpp_args
 _local_compile_c_args += micro_os_plus_test_support_dependency_compile_c_args
 _local_compile_cpp_args += micro_os_plus_test_support_dependency_compile_cpp_args
 

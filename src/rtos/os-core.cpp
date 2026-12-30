@@ -567,7 +567,7 @@ namespace os
               = reinterpret_cast<rtos::thread*> (&fake_thread);
           rtos::scheduler::os_idle_thread_core[0] = ::os_idle_thread;
 #else
-          rtos::scheduler::current_thread_
+          rtos::scheduler::internal_current_thread_
               = reinterpret_cast<rtos::thread*> (&fake_thread);
           lock_state = state::init;
 #endif
@@ -849,12 +849,12 @@ namespace os
           riscv_port_pending[0] = false;
           riscv_port_yield_deferred[0] = false;
 
-          rtos::thread* old_thread = rtos::scheduler::current_thread_;
+          rtos::thread* old_thread = rtos::scheduler::internal_current_thread_;
           old_thread->context_.port_.stack_ptr = sp;
 
           rtos::scheduler::internal_switch_threads ();
 
-          return rtos::scheduler::current_thread_->context_.port_.stack_ptr;
+          return rtos::scheduler::internal_current_thread_->context_.port_.stack_ptr;
         }
 #endif
       } /* namespace scheduler */

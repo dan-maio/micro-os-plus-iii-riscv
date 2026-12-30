@@ -1,5 +1,6 @@
 # -----------------------------------------------------------------------------
-# DO NOT EDIT! Automatically generated from template file: xcdl-package.jsonc
+# DO NOT EDIT! Automatically generated from template file:
+# xcdl-package.jsonc
 #
 # This file is part of the µOS++ project (https://micro-os-plus.github.io/).
 # Copyright (c) 2021-2026 Liviu Ionescu. All rights reserved.
@@ -34,8 +35,7 @@
 cmake_minimum_required (VERSION 3.20)
 project (
   micro-os-plus-micro-os-plus-iii-riscv
-  DESCRIPTION
-    "A source code library with the µOS++ III RISC-V port (RV64/RV32, machine mode, one hart or SMP)"
+  DESCRIPTION "A source code library with the µOS++ III RISC-V port (RV64/RV32, machine mode, one hart or SMP)"
   LANGUAGES C CXX ASM
 )
 
@@ -47,9 +47,8 @@ if (COMMAND xpack_get_package_name_and_version)
   xpack_get_package_name_and_version (
     "${CMAKE_CURRENT_SOURCE_DIR}/package.json"
   )
-  message (
-    VERBOSE
-    "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
+  message (VERBOSE
+           "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
   )
 endif ()
 
@@ -68,20 +67,21 @@ endif ()
 # read-only; properties must be set on the underlying target, not on the alias
 # itself.
 
+
+
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
 # properties up to targets that link against it; PUBLIC does both.
-add_library (
-  micro-os-plus-iii-riscv-common-interface INTERFACE EXCLUDE_FROM_ALL
-)
+add_library (micro-os-plus-iii-riscv-common-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_include_directories (
-  micro-os-plus-iii-riscv-common-interface INTERFACE "include"
+  micro-os-plus-iii-riscv-common-interface 
+  INTERFACE "include"
 )
 
 target_link_options (
-  micro-os-plus-iii-riscv-common-interface INTERFACE
-  "LINKER:--no-warn-rwx-segments"
+  micro-os-plus-iii-riscv-common-interface 
+  INTERFACE "LINKER:--no-warn-rwx-segments"
 )
 
 if (COMMAND xpack_display_target_lists)
@@ -93,8 +93,7 @@ endif ()
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
 add_library (
-  micro-os-plus::iii-riscv-common ALIAS
-  micro-os-plus-iii-riscv-common-interface
+  micro-os-plus::iii-riscv-common ALIAS micro-os-plus-iii-riscv-common-interface
 )
 message (
   VERBOSE
@@ -103,37 +102,42 @@ message (
 
 # -----------------------------------------------------------------------------
 
+
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
 # properties up to targets that link against it; PUBLIC does both.
-add_library (
-  micro-os-plus-iii-riscv-qemu-virt-board-interface INTERFACE EXCLUDE_FROM_ALL
-)
+add_library (micro-os-plus-iii-riscv-qemu-virt-board-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_include_directories (
-  micro-os-plus-iii-riscv-qemu-virt-board-interface
+  micro-os-plus-iii-riscv-qemu-virt-board-interface 
   INTERFACE "qemu/virt/include"
 )
 
 target_sources (
   micro-os-plus-iii-riscv-qemu-virt-board-interface
-  INTERFACE "qemu/virt/src/board.cpp" "qemu/virt/src/led.cpp"
+  INTERFACE "qemu/virt/src/board.cpp"
+            "qemu/virt/src/led.cpp"
             "qemu/virt/src/uart.cpp"
 )
 
 target_compile_definitions (
-  micro-os-plus-iii-riscv-qemu-virt-board-interface
-  INTERFACE "SEMIHOST_TRAP_CHOSEN" "PORT_GREETING=\"µOS++ QEMU virt (RV64GC)\""
+  micro-os-plus-iii-riscv-qemu-virt-board-interface 
+  INTERFACE "SEMIHOST_TRAP_CHOSEN"
+            "PORT_GREETING=\"µOS++ QEMU virt (RV64GC)\""
 )
 
 target_compile_options (
-  micro-os-plus-iii-riscv-qemu-virt-board-interface
-  INTERFACE "-march=rv64imafdc_zicsr_zifencei" "-mabi=lp64d" "-mcmodel=medany"
+  micro-os-plus-iii-riscv-qemu-virt-board-interface 
+  INTERFACE "-march=rv64imafdc_zicsr_zifencei"
+            "-mabi=lp64d"
+            "-mcmodel=medany"
 )
 
 target_link_options (
-  micro-os-plus-iii-riscv-qemu-virt-board-interface INTERFACE
-  "-march=rv64imafdc_zicsr_zifencei" "-mabi=lp64d" "-mcmodel=medany"
+  micro-os-plus-iii-riscv-qemu-virt-board-interface 
+  INTERFACE "-march=rv64imafdc_zicsr_zifencei"
+            "-mabi=lp64d"
+            "-mcmodel=medany"
 )
 
 if (COMMAND xpack_display_target_lists)
@@ -145,8 +149,7 @@ endif ()
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
 add_library (
-  micro-os-plus::iii-riscv-qemu-virt-board ALIAS
-  micro-os-plus-iii-riscv-qemu-virt-board-interface
+  micro-os-plus::iii-riscv-qemu-virt-board ALIAS micro-os-plus-iii-riscv-qemu-virt-board-interface
 )
 message (
   VERBOSE
@@ -154,8 +157,7 @@ message (
 )
 
 add_library (
-  micro-os-plus::riscv-qemu-virt-board ALIAS
-  micro-os-plus-iii-riscv-qemu-virt-board-interface
+  micro-os-plus::riscv-qemu-virt-board ALIAS micro-os-plus-iii-riscv-qemu-virt-board-interface
 )
 message (
   VERBOSE
@@ -164,47 +166,47 @@ message (
 
 # -----------------------------------------------------------------------------
 
+
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
 # properties up to targets that link against it; PUBLIC does both.
-add_library (
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface INTERFACE
-  EXCLUDE_FROM_ALL
-)
+add_library (micro-os-plus-iii-riscv-qemu-virt32-board-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_include_directories (
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface
+  micro-os-plus-iii-riscv-qemu-virt32-board-interface 
   INTERFACE "qemu/virt/include"
 )
 
 target_sources (
   micro-os-plus-iii-riscv-qemu-virt32-board-interface
-  INTERFACE "qemu/virt/src/board.cpp" "qemu/virt/src/led.cpp"
+  INTERFACE "qemu/virt/src/board.cpp"
+            "qemu/virt/src/led.cpp"
             "qemu/virt/src/uart.cpp"
 )
 
 target_compile_definitions (
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface
+  micro-os-plus-iii-riscv-qemu-virt32-board-interface 
   INTERFACE "SEMIHOST_TRAP_CHOSEN"
             "PORT_GREETING=\"µOS++ QEMU virt (RV32IMAC, Hazard3 code)\""
 )
 
 target_compile_options (
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface
+  micro-os-plus-iii-riscv-qemu-virt32-board-interface 
   INTERFACE "-march=rv32ima_zicsr_zifencei_zba_zbb_zbs_zbkb_zca_zcb_zcmp"
-            "-mabi=ilp32" "-mcmodel=medany"
+            "-mabi=ilp32"
+            "-mcmodel=medany"
 )
 
 target_link_options (
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface INTERFACE
-  "-march=rv32ima_zicsr_zifencei_zba_zbb_zbs_zbkb_zca_zcb_zcmp" "-mabi=ilp32"
-  "-mcmodel=medany" "-march=rv32imc_zicsr_zifencei"
+  micro-os-plus-iii-riscv-qemu-virt32-board-interface 
+  INTERFACE "-march=rv32ima_zicsr_zifencei_zba_zbb_zbs_zbkb_zca_zcb_zcmp"
+            "-mabi=ilp32"
+            "-mcmodel=medany"
+            "-march=rv32imc_zicsr_zifencei"
 )
 
 if (COMMAND xpack_display_target_lists)
-  xpack_display_target_lists (
-    micro-os-plus-iii-riscv-qemu-virt32-board-interface
-  )
+  xpack_display_target_lists (micro-os-plus-iii-riscv-qemu-virt32-board-interface)
 endif ()
 
 # -----------------------------------------------------------------------------
@@ -212,8 +214,7 @@ endif ()
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
 add_library (
-  micro-os-plus::iii-riscv-qemu-virt32-board ALIAS
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface
+  micro-os-plus::iii-riscv-qemu-virt32-board ALIAS micro-os-plus-iii-riscv-qemu-virt32-board-interface
 )
 message (
   VERBOSE
@@ -221,8 +222,7 @@ message (
 )
 
 add_library (
-  micro-os-plus::riscv-qemu-virt32-board ALIAS
-  micro-os-plus-iii-riscv-qemu-virt32-board-interface
+  micro-os-plus::riscv-qemu-virt32-board ALIAS micro-os-plus-iii-riscv-qemu-virt32-board-interface
 )
 message (
   VERBOSE
@@ -230,6 +230,7 @@ message (
 )
 
 # -----------------------------------------------------------------------------
+
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
@@ -252,8 +253,9 @@ target_sources (
 )
 
 target_link_libraries (
-  micro-os-plus-iii-riscv-interface
-  INTERFACE "micro-os-plus::iii-riscv-common" "micro-os-plus::iii-core"
+  micro-os-plus-iii-riscv-interface 
+  INTERFACE "micro-os-plus::iii-riscv-common"
+            "micro-os-plus::iii-rtos"
             "micro-os-plus::test-support"
 )
 
@@ -265,15 +267,24 @@ endif ()
 # Alias.
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
-add_library (micro-os-plus::iii-riscv ALIAS micro-os-plus-iii-riscv-interface)
-message (VERBOSE
-         "> micro-os-plus::iii-riscv -> micro-os-plus-iii-riscv-interface"
+add_library (
+  micro-os-plus::iii-riscv ALIAS micro-os-plus-iii-riscv-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::iii-riscv -> micro-os-plus-iii-riscv-interface"
 )
 
-add_library (micro-os-plus::riscv ALIAS micro-os-plus-iii-riscv-interface)
-message (VERBOSE "> micro-os-plus::riscv -> micro-os-plus-iii-riscv-interface")
+add_library (
+  micro-os-plus::riscv ALIAS micro-os-plus-iii-riscv-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::riscv -> micro-os-plus-iii-riscv-interface"
+)
 
 # -----------------------------------------------------------------------------
+
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
@@ -281,17 +292,19 @@ message (VERBOSE "> micro-os-plus::riscv -> micro-os-plus-iii-riscv-interface")
 add_library (micro-os-plus-iii-riscv-bare-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_include_directories (
-  micro-os-plus-iii-riscv-bare-interface
+  micro-os-plus-iii-riscv-bare-interface 
   INTERFACE "${CMAKE_SOURCE_DIR}/smp-support/include"
 )
 
 target_sources (
-  micro-os-plus-iii-riscv-bare-interface INTERFACE "src/startup.S" "src/trap.S"
-                                                   "src/bare/runtime.cpp"
+  micro-os-plus-iii-riscv-bare-interface
+  INTERFACE "src/startup.S"
+            "src/trap.S"
+            "src/bare/runtime.cpp"
 )
 
 target_link_libraries (
-  micro-os-plus-iii-riscv-bare-interface
+  micro-os-plus-iii-riscv-bare-interface 
   INTERFACE "micro-os-plus::iii-riscv-common"
 )
 
@@ -314,27 +327,28 @@ message (
 add_library (
   micro-os-plus::riscv-bare ALIAS micro-os-plus-iii-riscv-bare-interface
 )
-message (VERBOSE
-         "> micro-os-plus::riscv-bare -> micro-os-plus-iii-riscv-bare-interface"
+message (
+  VERBOSE
+  "> micro-os-plus::riscv-bare -> micro-os-plus-iii-riscv-bare-interface"
 )
 
 # -----------------------------------------------------------------------------
 
+
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
 # properties up to targets that link against it; PUBLIC does both.
-add_library (
-  micro-os-plus-iii-riscv-qemu-virt-interface INTERFACE EXCLUDE_FROM_ALL
-)
+add_library (micro-os-plus-iii-riscv-qemu-virt-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_link_options (
-  micro-os-plus-iii-riscv-qemu-virt-interface INTERFACE
-  "-T${CMAKE_CURRENT_SOURCE_DIR}/qemu/virt/linker.ld"
+  micro-os-plus-iii-riscv-qemu-virt-interface 
+  INTERFACE "-T${CMAKE_CURRENT_SOURCE_DIR}/qemu/virt/linker.ld"
 )
 
 target_link_libraries (
-  micro-os-plus-iii-riscv-qemu-virt-interface
-  INTERFACE "micro-os-plus::riscv" "micro-os-plus::iii-riscv-qemu-virt-board"
+  micro-os-plus-iii-riscv-qemu-virt-interface 
+  INTERFACE "micro-os-plus::riscv"
+            "micro-os-plus::iii-riscv-qemu-virt-board"
 )
 
 if (COMMAND xpack_display_target_lists)
@@ -346,8 +360,7 @@ endif ()
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
 add_library (
-  micro-os-plus::iii-riscv-qemu-virt ALIAS
-  micro-os-plus-iii-riscv-qemu-virt-interface
+  micro-os-plus::iii-riscv-qemu-virt ALIAS micro-os-plus-iii-riscv-qemu-virt-interface
 )
 message (
   VERBOSE
@@ -355,8 +368,7 @@ message (
 )
 
 add_library (
-  micro-os-plus::riscv-qemu-virt ALIAS
-  micro-os-plus-iii-riscv-qemu-virt-interface
+  micro-os-plus::riscv-qemu-virt ALIAS micro-os-plus-iii-riscv-qemu-virt-interface
 )
 message (
   VERBOSE
@@ -365,21 +377,21 @@ message (
 
 # -----------------------------------------------------------------------------
 
+
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
 # properties up to targets that link against it; PUBLIC does both.
-add_library (
-  micro-os-plus-iii-riscv-qemu-virt32-interface INTERFACE EXCLUDE_FROM_ALL
-)
+add_library (micro-os-plus-iii-riscv-qemu-virt32-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_link_options (
-  micro-os-plus-iii-riscv-qemu-virt32-interface INTERFACE
-  "-T${CMAKE_CURRENT_SOURCE_DIR}/qemu/virt/linker.ld"
+  micro-os-plus-iii-riscv-qemu-virt32-interface 
+  INTERFACE "-T${CMAKE_CURRENT_SOURCE_DIR}/qemu/virt/linker.ld"
 )
 
 target_link_libraries (
-  micro-os-plus-iii-riscv-qemu-virt32-interface
-  INTERFACE "micro-os-plus::riscv" "micro-os-plus::iii-riscv-qemu-virt32-board"
+  micro-os-plus-iii-riscv-qemu-virt32-interface 
+  INTERFACE "micro-os-plus::riscv"
+            "micro-os-plus::iii-riscv-qemu-virt32-board"
 )
 
 if (COMMAND xpack_display_target_lists)
@@ -391,8 +403,7 @@ endif ()
 
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
 add_library (
-  micro-os-plus::iii-riscv-qemu-virt32 ALIAS
-  micro-os-plus-iii-riscv-qemu-virt32-interface
+  micro-os-plus::iii-riscv-qemu-virt32 ALIAS micro-os-plus-iii-riscv-qemu-virt32-interface
 )
 message (
   VERBOSE
@@ -400,8 +411,7 @@ message (
 )
 
 add_library (
-  micro-os-plus::riscv-qemu-virt32 ALIAS
-  micro-os-plus-iii-riscv-qemu-virt32-interface
+  micro-os-plus::riscv-qemu-virt32 ALIAS micro-os-plus-iii-riscv-qemu-virt32-interface
 )
 message (
   VERBOSE

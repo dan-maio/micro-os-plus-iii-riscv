@@ -36,7 +36,7 @@
       ],
       "dependencies": [
         "micro-os-plus.iii-riscv-common",
-        "micro-os-plus.iii-core",
+        "micro-os-plus.iii.rtos",
         "micro-os-plus.test-support"
       ],
       "alias": "micro-os-plus::riscv"
