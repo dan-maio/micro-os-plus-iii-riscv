@@ -18,6 +18,14 @@
  * on the same stack (it saves below sp). The nesting count is then the
  * interrupt depth, and only the software interrupt switches threads.
  *
+ * With RISCV_USER_MODE (the board's choice, not with a PFIC) a thread may run
+ * in U-mode, on a stack this code does not trust: the frame of a trap from
+ * there goes on the thread's M-mode stack, whose top is in mscratch while the
+ * hart is in U-mode. In M-mode mscratch is 0, unless the application keeps
+ * the frames of an M-mode thread off its stack too (riscv_port_switch_in_hook
+ * moves the frame; a stack guard, for one). The frame then holds sp, in its
+ * x2 slot, and the return takes it from there.
+ *
  * Copyright (c) 2026 Dan. MIT license.
  */
 
@@ -48,12 +56,23 @@ riscv_trap_vectors:
 	.globl	riscv_trap_entry
 	.type	riscv_trap_entry, @function
 riscv_trap_entry:
+#if defined(RISCV_USER_MODE)
+	csrrw	sp, mscratch, sp
+	bnez	sp, 2f			/* from U-mode: its M-mode stack */
+	csrr	sp, mscratch		/* from M-mode: the stack it was on */
+2:
 	addi	sp, sp, -PORT_CTX_SIZE
+	REG_S	x5,  PORT_CTX_X(5)(sp)
+	csrrw	x5, mscratch, zero	/* either way: the interrupted sp */
+	REG_S	x5,  PORT_CTX_X(2)(sp)
+#else
+	addi	sp, sp, -PORT_CTX_SIZE
+	REG_S	x5,  PORT_CTX_X(5)(sp)
+#endif
 
 	REG_S	x1,  PORT_CTX_X(1)(sp)
 	REG_S	x3,  PORT_CTX_X(3)(sp)
 	REG_S	x4,  PORT_CTX_X(4)(sp)
-	REG_S	x5,  PORT_CTX_X(5)(sp)
 	REG_S	x6,  PORT_CTX_X(6)(sp)
 	REG_S	x7,  PORT_CTX_X(7)(sp)
 	REG_S	x8,  PORT_CTX_X(8)(sp)
@@ -187,6 +206,21 @@ riscv_trap_entry:
 riscv_trap_restore:
 	REG_L	t0, PORT_CTX_MSTATUS(sp)
 	csrw	mstatus, t0
+#if defined(RISCV_USER_MODE)
+	/* mscratch = the top of the frame's area when the frame is not on the
+	 * stack the thread was on: back to U-mode, or to an M-mode thread whose
+	 * frames are kept off its stack (a guard below it, the hook moved the
+	 * frame). A frame just below the saved sp leaves mscratch 0. */
+	srli	t1, t0, 11
+	andi	t1, t1, 3
+	addi	t2, sp, PORT_CTX_SIZE
+	beqz	t1, 2f			/* mstatus.MPP: back to U-mode */
+	REG_L	t1, PORT_CTX_X(2)(sp)
+	beq	t1, t2, 1f		/* on the stack it came from */
+2:
+	csrw	mscratch, t2
+1:
+#endif
 	REG_L	t0, PORT_CTX_MEPC(sp)
 	csrw	mepc, t0
 
@@ -258,7 +292,11 @@ riscv_trap_restore:
 	REG_L	x30, PORT_CTX_X(30)(sp)
 	REG_L	x31, PORT_CTX_X(31)(sp)
 
+#if defined(RISCV_USER_MODE)
+	REG_L	sp, PORT_CTX_X(2)(sp)
+#else
 	addi	sp, sp, PORT_CTX_SIZE
+#endif
 	mret
 	.size	riscv_trap_entry, . - riscv_trap_entry
 

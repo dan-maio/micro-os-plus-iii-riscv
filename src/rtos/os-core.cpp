@@ -118,6 +118,18 @@ extern "C"
   void port_smp_core0_ipi_enable (void);
   void riscv_smp_klock_acquire (void);
   void riscv_smp_klock_release (void);
+#if defined(RISCV_USER_MODE)
+  // In the switch trap, the kernel locked: the thread this hart runs next,
+  // and its frame. The application sets the PMP entries of the thread; it
+  // may move the frame (its x2 slot holds the thread's sp) and returns where
+  // it is: a frame not just below that sp keeps the thread's traps off its
+  // stack (trap.S).
+  void* __attribute__ ((weak))
+  riscv_port_switch_in_hook (os::rtos::thread*, void* frame)
+  {
+    return frame;
+  }
+#endif
 #endif
 }
 
@@ -481,6 +493,9 @@ namespace os
         f->x[CTX_RA] = 0;
         f->x[CTX_GP] = reinterpret_cast<std::uintptr_t> (__global_pointer$);
         f->x[CTX_TP] = 0;
+#if defined(RISCV_USER_MODE)
+        f->x[CTX_SP] = top + ctx_size_bytes;
+#endif
 
         // Resume in M-mode, interrupts enabled after mret; FPU on, if any.
         f->mstatus = riscv::csr::MSTATUS_MPP_M | riscv::csr::MSTATUS_MPIE;
@@ -753,6 +768,10 @@ namespace os
               old_thread->context_.port_.stack_ptr = nullptr;
             }
 
+#if defined(RISCV_USER_MODE)
+          out_sp = static_cast<stack::element_t*> (
+              riscv_port_switch_in_hook (new_thread, out_sp));
+#endif
           riscv_smp_klock_release ();
           return out_sp;
         }

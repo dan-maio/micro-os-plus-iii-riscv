@@ -33,6 +33,9 @@ _start:
 	la	t0, riscv_trap_entry
 	csrw	mtvec, t0
 #endif
+#if defined(RISCV_USER_MODE)
+	csrw	mscratch, zero		/* M-mode (trap.S) */
+#endif
 
 	.option push
 	.option norelax
