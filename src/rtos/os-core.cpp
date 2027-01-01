@@ -73,7 +73,8 @@ extern "C"
   // The initial global pointer every thread starts with (linker script).
   extern char __global_pointer$[];
 
-  volatile std::uint64_t riscv_port_last_tick = 0;
+  // The time at which hart 0 started its tick: hrclock counts from here.
+  volatile std::uint64_t riscv_port_hr_base = 0;
   // mtime - rdtime, measured once when the tick starts (clint.hpp).
   volatile std::int64_t riscv_port_clint_offset = 0;
   void riscv_port_tick_rearm (void);
@@ -269,6 +270,10 @@ namespace
   {
     const unsigned h = riscv::this_hart ();
     next_tick[h] = clint::now ();
+    if (h == 0)
+      {
+        riscv_port_hr_base = next_tick[h];
+      }
     riscv_port_tick_rearm ();
 #if defined(RISCV_PFIC)
     // The QingKe SysTick counts up from board start-up (STE, HCLK); its
@@ -290,10 +295,6 @@ void
 riscv_port_tick_rearm (void)
 {
   const unsigned h = riscv::this_hart ();
-  if (h == 0)
-    {
-      riscv_port_last_tick = next_tick[h];
-    }
   next_tick[h] += tick_period;
   tick_write (h);
 }
@@ -357,8 +358,6 @@ riscv_port_tick (void)
     }
   if (h == 0)
     {
-      // The high-resolution clock's base: the last processed tick.
-      riscv_port_last_tick = next_tick[h] - tick_period;
       if (due > 1 && os::rtos::scheduler::started ())
         {
           os::rtos::interrupts::critical_section ics;

@@ -621,7 +621,6 @@ tick_write(h);                 // comparator moved before the handler
 if (due == 0) return;          // early or spurious: nothing owed
 
 if (h == 0) {
-    riscv_port_last_tick = next_tick[h] - tick_period; // HR clock base
     for (i = 1; i < due; ++i) {                        // N-1 bare increments
         sysclock.internal_increment_count();
         hrclock.internal_increment_count();
@@ -676,10 +675,19 @@ re-entered back to back and the software interrupt (the switch) never ran.
 3. on this port (`OS_USE_RTOS_PORT_SCHEDULER` is **not** defined) calls
    `port::scheduler::reschedule()` at the end.
 
-The high-resolution clock is derived, not a free-running cycle counter:
-`clock_highres::has_hardware_counter()` is false; `cycles_since_tick()` is
-`clint::now() - riscv_port_last_tick`, capped at one period. That keeps
-`hrclock` consistent with the tick grid even after a catch-up.
+The high-resolution clock reads the platform timer directly: the port
+defines `OS_HAS_PORT_CLOCK_HIGHRES_COUNTER`, `has_hardware_counter()` is true,
+and `hardware_counter()` is `clint::now() - riscv_port_hr_base`, the time
+since hart 0 started its tick. All harts read the same counter, so `hrclock`
+never goes back, on any of them, and it agrees with the tick-driven count its
+sleeps are compared with, even after a catch-up.
+
+It used to be derived: the tick count plus the time since the last tick. Hart
+0 moved the time of the last tick first, without the kernel lock, and added
+the tick to the count a little later. Another hart that read the clock between
+the two got the new time with the old count, and saw `hrclock` go back by
+almost one tick. The test is `smp-clock-test` (kernel repository,
+`tests/sources/smp-clock-test/`), on two harts.
 
 ### 6.5 Tick facts per board
 

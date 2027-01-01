@@ -46,8 +46,8 @@
 
 extern "C"
 {
-  // rdtime value at the last system tick (src/rtos/os-core.cpp).
-  extern volatile uint64_t riscv_port_last_tick;
+  // The clock (clint::now()) when hart 0 started its tick (src/rtos/os-core.cpp).
+  extern volatile uint64_t riscv_port_hr_base;
   // Per hart: a context switch requested by a thread while mstatus.MIE was
   // clear (src/rtos/os-core.cpp); done when the critical section ends.
   extern volatile bool riscv_port_yield_deferred[];
@@ -270,19 +270,26 @@ namespace os
       {
       }
 
-      // The high resolution clock is derived from the tick count plus the
-      // cycles since the last tick, the way the upstream Cortex-M port does
-      // it; the cycles are rdtime ticks.
+      // The platform timer is a free-running monotonic counter that all harts
+      // share: clock_highres::now() reads it. The kernel takes that path only
+      // when the port defines the macro below. (It was the tick count plus the
+      // time since the last tick, two values that hart 0 changed one after the
+      // other: another hart could read the new one with the old one, and see
+      // the clock go back by up to one tick.)
+#define OS_HAS_PORT_CLOCK_HIGHRES_COUNTER
+
       inline constexpr bool __attribute__ ((always_inline))
       clock_highres::has_hardware_counter (void) noexcept
       {
-        return false;
+        return true;
       }
 
       inline uint64_t __attribute__ ((always_inline))
       clock_highres::hardware_counter (void) noexcept
       {
-        return 0;
+        // From hart 0's tick origin, so that it agrees with the tick-driven
+        // count the kernel compares hrclock timestamps with.
+        return clint::now () - riscv_port_hr_base;
       }
 
       inline uint32_t __attribute__ ((always_inline))
@@ -300,10 +307,7 @@ namespace os
       inline uint32_t __attribute__ ((always_inline))
       clock_highres::cycles_since_tick (void)
       {
-        const uint64_t now = clint::now ();
-        const uint64_t since = now - riscv_port_last_tick;
-        const uint32_t per = cycles_per_tick ();
-        return (since >= per) ? (per - 1) : static_cast<uint32_t> (since);
+        return static_cast<uint32_t> (hardware_counter () % cycles_per_tick ());
       }
 
     } /* namespace port */
